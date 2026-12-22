@@ -1,0 +1,32 @@
+.not-found-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: var(--canvas);
+  text-align: center;
+  padding: 20px;
+}
+
+.not-found-container h1 {
+  font-size: 120px;
+  color: var(--accent);
+  margin: 0;
+}
+
+.not-found-container h2 {
+  font-size: 32px;
+  margin-bottom: 15px;
+}
+
+.not-found-container p {
+  font-size: 18px;
+  color: var(--muted);
+  margin-bottom: 30px;
+  max-width: 500px;
+}
+
+.btn {
+  padding: 10px 30px;
+}

@@ -1,0 +1,10 @@
+@if(title()){
+  <a class="visually-hidden-focusable" href="#workspace">Skip to content</a>
+  <app-header [open]="menu" (toggleMenu)="menu=!menu"/>
+  @if(menu){<button class="shade" aria-label="Close navigation" (click)="closeMenu()"></button>}
+  <app-dmc-sidenav id="navigation" [class.open]="menu" (selected)="closeMenu()"/>
+}
+<main [attr.aria-label]="title() || null" id="workspace" tabindex="-1" [class.workspace]="title()">
+  <router-outlet/>
+</main>
+@if(title()){<app-footer/>}

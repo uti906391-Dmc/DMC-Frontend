@@ -1,0 +1,51 @@
+@let data=overview();
+<section class="feature">
+  <div>
+    <time>{{updated() | date:'EEEE, d MMMM yyyy'}}</time>
+    <h2>Welcome, {{user.name}}</h2>
+    @if(data && data.pending){
+      <p>{{data.pending | number}} {{data.pending===1?'item is':'items are'}} waiting for dispatch.</p>
+    } @else {
+      <p>Manage incoming mail and outgoing dispatches.</p>
+    }
+    <a routerLink="/dmcoutsideinward"><dmc-icon name="inbox"/>New inward</a>
+    <a routerLink="/outward"><dmc-icon name="send"/>New outward</a>
+  </div>
+  <img alt="" src="assets/images/dispatch.svg">
+</section>
+
+<div class="heading">
+  <h3>Register overview</h3>
+  <button (click)="refresh()" [disabled]="loading()" aria-label="Refresh dashboard">
+    <dmc-icon name="refresh"/>
+    {{loading()?'Updating…':failed()?'Retry':'Updated '+(updated() | date:'h:mm a')}}
+  </button>
+</div>
+@if(failed()){
+  <p role="alert">Unable to refresh the dashboard. {{data?'Showing the last available figures.':'Select Retry to load the figures.'}}</p>
+}
+<div class="tiles metrics" [attr.aria-busy]="loading()">
+  @for(metric of metrics;track metric.key){
+    <a [routerLink]="metric.path">
+      <span><dmc-icon [name]="metric.icon"/></span>
+      <svg class="waves" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 64 Q50 8 100 45 T200 18 V80 H0Z" fill="white" opacity=".09"/>
+        <path d="M0 64 Q54 90 114 48 T200 42 V80 H0Z" fill="white" opacity=".12"/>
+      </svg>
+      <dmc-icon class="arrow" name="arrow"/>
+      <p>{{metric.title}}</p>
+      <strong>{{data?(data[metric.key] | number):'—'}}</strong>
+    </a>
+  }
+</div>
+
+<dmc-activity-panel [data]="data" [loading]="loading()" [failed]="failed()"/>
+<h3 class="quick">Quick access</h3>
+<div class="tiles tools">
+  @for(item of tools;track item.path){
+    <a [routerLink]="item.path">
+      <span><dmc-icon [name]="item.icon"/></span>{{item.title}}
+      <dmc-icon class="arrow" name="arrow"/>
+    </a>
+  }
+</div>

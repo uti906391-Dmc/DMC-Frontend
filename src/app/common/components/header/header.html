@@ -1,0 +1,11 @@
+<header>
+  <button class="icon-btn menu" aria-label="Toggle navigation" aria-controls="navigation" [attr.aria-expanded]="open" (click)="toggleMenu.emit()"><dmc-icon [name]="open?'close':'menu'"/></button>
+  <uti-logo/>
+  <div class="identity">
+    <h1>Digital Daak<span> Management System</span></h1>
+    <p>“Every document matters. Every handoff counts.”</p>
+  </div>
+  <div class="office"><strong>{{user.office}}</strong><time>{{now() | date:'dd MMM yyyy · hh:mm:ss a'}}</time></div>
+  <theme-switch/>
+  <button class="icon-btn" aria-label="Sign out" title="Sign out" (click)="logout()"><dmc-icon name="logout"/></button>
+</header>

@@ -1,0 +1,19 @@
+:host{display:block;max-width:980px;margin:auto}
+p{color:var(--muted);font-size:.94rem}
+.drop-area{padding:36px 14px;border:1.5px dashed var(--input-line);border-radius:14px;background:var(--wash);display:grid;justify-items:center;gap:7px;cursor:pointer;text-align:center}
+.drop-area:hover,.drop-area:focus-within,.drop-area.over{border-color:var(--accent);background:var(--tint)}
+.drop-area>*{pointer-events:none}
+.selected-file{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+.selected-file-name{overflow-wrap:anywhere}
+.remove-file{flex:0 0 auto;border:0;border-radius:50%;background:var(--wash);color:var(--muted);width:26px;height:26px;line-height:1;cursor:pointer}
+.remove-file:hover:not(:disabled){background:var(--tint);color:var(--accent)}
+.remove-file:disabled{opacity:.5;cursor:default}
+.workbook-loading{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px 0;text-align:center;color:var(--accent);font-weight:600}
+.workbook-loading .spinner-border{color:var(--accent)}
+strong{color:var(--accent);overflow-wrap:anywhere;max-width:100%}
+dmc-icon{width:34px;height:34px;color:var(--accent)}
+span{font-size:.87rem;color:var(--muted)}
+input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;vertical-align:middle}
+label{font-size:.93rem}
+.btn-link{text-decoration:none}
+@media(max-width:600px){.btn-link{margin:0!important;padding-left:0!important}}

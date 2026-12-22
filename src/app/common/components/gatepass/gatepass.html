@@ -1,0 +1,145 @@
+<form [formGroup]="gatePassForm" (ngSubmit)="download()" novalidate>
+  <fieldset [disabled]="saving">
+  <header>
+    <div class="emblem"><dmc-icon name="pass"/></div>
+    <div><h2>Outward gate pass</h2><p>For items leaving the office</p></div>
+    <button type="button" class="jump" (click)="register.scrollIntoView(); register.focus()">Saved passes ↓</button>
+    <time>{{saved ? 'Issued' : 'Now'}} · {{(saved?.issuedAt ?? now()) | date:'dd MMM yyyy, hh:mm:ss a':'+0530'}} IST</time>
+  </header>
+
+  <section>
+    <h3><dmc-icon name="building"/>Movement details</h3>
+    <div class="fields">
+      <label>Issuing branch *
+        <select class="form-select" formControlName="branch" required>
+          <option value="">{{loading?'Loading branches…':'Select branch'}}</option>
+          @for(branch of branches;track $index){<option [value]="branch.office_name">{{branch.office_name}}</option>}
+        </select>
+        @if(branchError){<span role="alert">Branch list unavailable.</span>}
+      </label>
+      <label>Issued by *<input class="form-control" formControlName="name" required maxlength="100" placeholder="Employee name"></label>
+      <label>Carried by *<input class="form-control" formControlName="carrier" required maxlength="120" placeholder="Person or courier"></label>
+      <label>Destination *<input class="form-control" formControlName="destination" required maxlength="200" placeholder="Recipient and address"></label>
+      <label>Purpose *<input class="form-control" formControlName="purpose" required maxlength="160" placeholder="Repair, transfer, delivery…"></label>
+      <label>Movement type
+        <select class="form-select" formControlName="movement">
+          <option>Non-returnable</option><option>Returnable</option>
+        </select>
+      </label>
+      @if(gatePassForm.controls.movement.value==='Returnable'){
+        <label>Expected return *<input type="date" class="form-control" formControlName="returnDate" [min]="today" required>
+          @if(gatePassForm.controls.returnDate.touched && gatePassForm.controls.returnDate.invalid){
+            <span>Select today or a later date.</span>
+          }
+        </label>
+      }
+    </div>
+    @if(branchError){<button type="button" class="btn btn-link" (click)="loadBranches()">Retry branch list</button>}
+  </section>
+
+  <section>
+    <h3><dmc-icon name="box"/>Items leaving the office <small>{{total | number}} {{total===1?'unit':'units'}}</small></h3>
+    <div formArrayName="items">
+      @for(item of items.controls; track item; let i=$index){
+        <div class="line" [formGroupName]="i">
+          <b>{{i+1}}</b>
+          <label>Item name *<input class="form-control" formControlName="itemName" required maxlength="100" placeholder="e.g. Laptop"></label>
+          <label class="description">Description / serial number<input class="form-control" formControlName="description" maxlength="250" placeholder="Model, asset tag or serial number"></label>
+          <label>Qty *<input type="number" required class="form-control" formControlName="quantity" min="1" max="999999" step="1"></label>
+          <button type="button" class="icon-btn" [attr.aria-label]="'Remove item '+(i+1)" (click)="removeItem(i)" [disabled]="items.length===1"><dmc-icon name="close"/></button>
+        </div>
+        @if(item.controls.quantity.invalid && item.controls.quantity.touched){
+          <span>Item {{i+1}} needs a whole quantity between 1 and 999,999.</span>
+        }
+      }
+    </div>
+    <button type="button" class="btn btn-outline-primary" (click)="addItem()">+ Add item</button>
+  </section>
+
+  <section class="notes">
+    <label>Remarks <em>Optional</em>
+      <textarea class="form-control" rows="2" maxlength="500" formControlName="remarks" placeholder="Instructions for security or a reference number"></textarea>
+    </label>
+    <div><label>Supporting documents <em>Optional</em>
+      <input type="file" multiple class="form-control" #picker (change)="onFileSelected(picker)">
+    </label>
+    <p>Only file names are saved and printed. Carry the documents separately.</p>
+    @for(file of files;track file;let i=$index){
+      <button class="file" type="button" (click)="removeFile(i)" [attr.aria-label]="'Remove '+file">{{file}} ×</button>
+    }</div>
+  </section>
+  <footer>
+    <div aria-live="polite">
+      @if(error){<span role="alert">{{error}}</span>}
+      @else if(saved){<strong>Saved · {{saved.reference}}</strong>}
+      @else{<strong>{{items.length}} item {{items.length===1?'line':'lines'}} · {{total | number}} {{total===1?'unit':'units'}}</strong>}
+      <p>{{saved?'Editing this pass will create a new record.':'Saved passes are visible to your office.'}}</p>
+    </div>
+    <button type="button" class="btn btn-secondary" (click)="resetForm()">{{saved?'New pass':'Clear'}}</button>
+    @if(!saved){<button type="button" class="btn btn-outline-primary" (click)="download(false)">Save</button>}
+    <button type="submit" class="btn btn-primary"><dmc-icon name="download"/>{{saving?'Saving…':saved?'Download PDF':'Save & download PDF'}}</button>
+  </footer>
+  </fieldset>
+</form>
+@if(printError){<p role="alert" class="text-danger">{{printError}}</p>}
+<article #register tabindex="-1" aria-labelledby="register-title">
+  <div class="register-bar">
+    <h3 id="register-title"><dmc-icon name="pass"/>Saved gate passes</h3>
+    <div class="search">
+      <input type="search" class="form-control" #filter [value]="search" maxlength="120"
+        aria-label="Search saved passes" placeholder="Reference, person, item or destination"
+        (keydown.enter)="loadPasses(1,filter.value)" (search)="loadPasses(1,filter.value)">
+      <button type="button" class="btn btn-primary" (click)="loadPasses(1,filter.value)">Search</button>
+      <button type="button" class="btn btn-link" (click)="filter.value='';loadPasses(1,'')">Refresh</button>
+    </div>
+  </div>
+  @if(fetching){<p class="state" role="status">Loading gate passes…</p>}
+  @else if(listError){<p class="state text-danger" role="alert">{{listError}}</p>}
+  @else if(!passes.length){<p class="state">{{search?'No matching passes. Try another search.':'No gate passes saved for your office yet.'}}</p>}
+  @else{
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Reference / issue time</th><th>Issued by</th><th>Destination</th><th>Movement</th><th>Units</th><th>Actions</th></tr></thead>
+        <tbody>
+          @for(pass of passes;track pass.reference){
+            <tr>
+              <td><strong>{{pass.reference}}</strong><div>@if(pass.issuedAt){ {{pass.issuedAt | date:'dd MMM yyyy, hh:mm:ss a':'+0530'}} IST }@else{ {{pass.date | date:'dd MMM yyyy'}} }</div></td>
+              <td>{{pass.name}}<div>{{pass.branch}}</div></td>
+              <td>{{pass.destination}}</td>
+              <td><b class="tag" [class.due]="pass.returnDate">{{pass.movement}}</b>
+                @if(pass.returnDate){<div>Due {{pass.returnDate | date:'dd MMM yyyy'}}</div>}
+              </td>
+              <td>{{units(pass) | number}}</td>
+              <td><div class="actions">
+                <button type="button" class="btn btn-link" [attr.aria-expanded]="expanded===pass.reference"
+                  (click)="expanded=expanded===pass.reference?'':pass.reference">{{expanded===pass.reference?'Close':'View'}}</button>
+                <button type="button" class="icon-btn" (click)="printPass(pass)" title="Download PDF"
+                  [attr.aria-label]="'Download PDF for '+pass.reference"><dmc-icon name="download"/></button>
+              </div></td>
+            </tr>
+            @if(expanded===pass.reference){
+              <tr><td colspan="6" class="details">
+                <dl>
+                  <div><dt>Carried by</dt><dd>{{pass.carrier}}</dd></div>
+                  <div><dt>Purpose</dt><dd>{{pass.purpose}}</dd></div>
+                  <div><dt>Remarks</dt><dd>{{pass.remarks || '—'}}</dd></div>
+                  <div><dt>Supporting files</dt><dd>{{pass.files.join(', ') || '—'}}</dd></div>
+                </dl>
+                <ol>
+                  @for(item of pass.items;track $index){
+                    <li><strong>{{item.itemName}} × {{item.quantity}}</strong> {{item.description}}</li>
+                  }
+                </ol>
+              </td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="paging">
+      <p>{{recordCount}} {{recordCount===1?'pass':'passes'}} · Page {{page}}</p>
+      <button type="button" class="btn btn-outline-primary" [disabled]="page===1" (click)="loadPasses(page-1)">Previous</button>
+      <button type="button" class="btn btn-outline-primary" [disabled]="page*10>=recordCount" (click)="loadPasses(page+1)">Next</button>
+    </div>
+  }
+</article>

@@ -1,0 +1,42 @@
+header {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  height:var(--bar);
+  padding:0 clamp(14px,2.3vw,38px);
+  background:var(--panel);
+  border-bottom:1px solid var(--line);
+}
+.identity {margin-right:auto;min-width:0}
+h1 {font-size:1.2rem;font-weight:720;letter-spacing:-.025em;margin:0;line-height:1.2}
+p {font-size:.82rem;color:var(--muted);margin:4px 0 0;font-style:italic}
+p::before {content:"";display:inline-block;width:16px;height:2px;border-radius:2px;background:#ef8529;vertical-align:middle;margin-right:7px}
+.office {display:grid;text-align:right;margin-right:12px;max-width:35%;font-size:.86rem;min-width:0}
+strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+time {font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.menu,uti-logo {display:none}
+@media(max-width:960px){
+  .menu {display:inline-flex}
+  uti-logo {display:block;width:116px}
+  .identity {border-left:1px solid var(--line);padding-left:12px}
+  h1 {font-size:1.04rem}
+  p {font-size:.76rem}
+}
+@media(max-width:800px){
+  .office {display:none}
+}
+@media(max-width:620px){
+  header {gap:6px;padding:0 10px 26px;position:relative}
+  uti-logo {width:clamp(84px,24vw,110px)}
+  .identity {padding-left:8px}
+  h1 {font-size:.95rem}
+  h1 span {display:block;font-size:.76rem;font-weight:500}
+  p {position:absolute;inset:auto 0 0;line-height:25px;text-align:center;background:var(--wash);font-size:.73rem}
+}
+@media(max-width:375px){
+  header {gap:4px;padding-inline:6px}
+  .identity {padding-left:5px}
+  h1 {font-size:.84rem}
+  h1 span {font-size:.68rem}
+  p::before {display:none}
+}

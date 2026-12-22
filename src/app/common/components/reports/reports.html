@@ -1,0 +1,188 @@
+<div class="container-fluid mt-3">
+  <div class="options" role="group" aria-label="Choose report">
+    <button class="report-option register-blue" [attr.aria-pressed]="type==='insideinward'" (click)="select('insideinward')">
+      <span class="symbol"><dmc-icon name="building"/></span>Inside inward<strong>{{failed?'—':loading?'…':inside.length}}</strong>
+    </button>
+    <button class="report-option register-mint" [attr.aria-pressed]="type==='outside'" (click)="select('outside')">
+      <span class="symbol"><dmc-icon name="inbox"/></span>Outside inward<strong>{{outsideFailed?'—':outsideLoading?'…':outside.length}}</strong>
+    </button>
+    <button class="report-option register-purple" [attr.aria-pressed]="type==='all'" (click)="select('all')">
+      <span class="symbol"><dmc-icon name="send"/></span>Outward<strong>{{failed?'—':loading?'…':outgoing.length}}</strong>
+    </button>
+  </div>
+  <div class="outward_table mt-4" *ngIf="type!=='outside'">
+        <div class="card shadow rounded-top-4">
+            <div class="card-header text-white py-2 rounded-top-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <h5 class="mb-0">
+                        {{ type == 'insideinward' ? 'Inside Inward Records' : 'Outward Records' }}
+                    </h5>
+                    <div class="d-flex gap-3 align-items-center my-2 my-md-0">
+                        <button type="button" class="text-success d-flex align-items-center gap-1 download-icon"
+                            [disabled]="!outwardList.length" title="Download Excel" (click)="exportOutwardExcel()">
+                            <dmc-icon name="download"/>
+                            Download Excel
+                        </button>
+                        <button type="button" class="text-danger d-flex align-items-center gap-1 download-icon"
+                            [disabled]="!outwardList.length" title="Download PDF" (click)="exportOutwardPDF()">
+                            <dmc-icon name="download"/>
+                            Download PDF
+                        </button>
+                    </div>
+                    <div class="col-md-4 col-lg-3 mt-2 mt-md-0 p-0">
+                        <div class="position-relative">
+                            <input type="text" class="form-control form-control-sm pe-5"
+                                placeholder="Search records..." [value]="query" (input)="filter($any($event.target).value)" aria-label="Search records">
+                            <i
+                                class="bi bi-search position-absolute top-50 end-0 translate-middle-y me-3 text-muted"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-bordered table-striped table-hover align-middle">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>S.No.</th>
+                            <th>Outward No</th>
+                            <th>Sender</th>
+                            <th>Receiver</th>
+                            <th>Category</th>
+                            <th>Office</th>
+                            <th>Department</th>
+                            <th>Courier</th>
+                            <th>Dispatch Date</th>
+                            <th>Consignment No</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of outwardList; let i = index">
+                            <td>{{ i + 1 }}</td>
+                            <td>{{ item.outward_no }}</td>
+                            <td>{{ item.sender_name }}</td>
+                            <td>{{ item.receiver_name }}</td>
+                            <td>{{ item.category_name }}</td>
+                            <td>{{ item.office_name }}</td>
+                            <td>
+                                {{ item.department_id }}
+                                <br>
+                                <small class="text-muted">{{ item.dept_code }}</small>
+                            </td>
+                            <td>
+                                {{ item.courier_id === 'other' ? item.otherCourier : item.courier_name }}
+                            </td>
+                            <td>{{ item.dispatch_date | date:'dd-MM-yyyy' }}</td>
+                            <td>
+                                {{ item.consignment_no || '-' }}
+                            </td>
+                            <td>
+                                <span class="badge pending" *ngIf="item.status == 1">
+                                    Pending
+                                </span>
+                                <span class="badge dispatched" *ngIf="item.status == 2">
+                                    Dispatched
+                                </span>
+                                <span class="badge received" *ngIf="item.status == 3">
+                                    Received
+                                </span>
+                            </td>
+                        </tr>
+                        <tr *ngIf="outwardList.length === 0">
+                            <td colspan="11" class="text-center text-muted">
+                                @if(loading){Loading records…}
+                                @else if(failed){Report unavailable. Refresh to try again.}
+                                @else{No matching records.}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="inward_table mt-4" *ngIf="type==='outside'">
+        <div class="card shadow rounded-top-4">
+            <div class="card-header text-white py-2 rounded-top-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <h5 class="mb-0">
+                        Outside Inward Records
+                    </h5>
+                    <div class="d-flex gap-3 align-items-center my-2 my-md-0">
+                        <button type="button" class="text-success d-flex align-items-center gap-1 download-icon"
+                            [disabled]="!InwardRecords.length" title="Download Excel" (click)="exportOutsideinwardExcel()">
+                            <dmc-icon name="download"/>
+                            Download Excel
+                        </button>
+                        <button type="button" class="text-danger d-flex align-items-center gap-1 download-icon"
+                            [disabled]="!InwardRecords.length" title="Download PDF" (click)="exportOutsideinwardPDF()">
+                            <dmc-icon name="download"/>
+                            Download PDF
+                        </button>
+                    </div>
+                    <div class="col-md-4 col-lg-3 mt-2 mt-md-0 p-0">
+                        <div class="position-relative">
+                            <input type="text" class="form-control form-control-sm pe-5"
+                                placeholder="Search outside inward records..." [value]="query" (input)="filter($any($event.target).value)" aria-label="Search records">
+                            <i
+                                class="bi bi-search position-absolute top-50 end-0 translate-middle-y me-3 text-muted"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-bordered table-striped table-hover align-middle">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>S.No.</th>
+                            <th>Inward No</th>
+                            <th>Sender</th>
+                            <th>Receiver</th>
+                            <th>Office</th>
+                            <th>Department</th>
+                            <th>Courier</th>
+                            <th>Received Date</th>
+                            <th>Consignment No</th>
+                            <th>Handover By</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of InwardRecords; let i = index">
+                            <td>{{ i + 1 }}</td>
+                            <td>{{ item.inward_no }}</td>
+                            <td>{{ item.sender_name }}</td>
+                            <td>{{ item.receiver_name }}</td>
+                            <td>{{ item.office_name }}</td>
+                            <td>
+                                {{ item.department_id }}
+                                <br>
+                            </td>
+                            <td>
+                                {{ item.mode === 'other' ? item.otherCourier : item.courier_name }}
+                            </td>
+                            <td>{{ item.received_date | date:'dd-MM-yyyy' }}</td>
+                            <td>
+                                {{ item.consignment_no || '-' }}
+                            </td>
+                            <td>
+                                {{ item.handover_by || '-' }}
+                            </td>
+                            <td>
+                                <span class="badge received">
+                                    Received
+                                </span>
+                            </td>
+                        </tr>
+                        <tr *ngIf="InwardRecords.length === 0">
+                            <td colspan="11" class="text-center text-muted">
+                                @if(outsideLoading){Loading records…}
+                                @else if(outsideFailed){Report unavailable. Refresh to try again.}
+                                @else{No matching records.}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

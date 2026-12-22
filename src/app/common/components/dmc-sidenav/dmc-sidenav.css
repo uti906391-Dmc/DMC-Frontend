@@ -1,0 +1,15 @@
+nav{background:var(--panel);height:100%;overflow:auto;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+a,.profile{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
+.brand{justify-content:center;min-height:var(--bar);border-bottom:1px solid var(--line)}
+@media(max-width:960px){.brand{display:none}}
+small{display:block;font-weight:400;color:var(--muted);font-size:.75rem;letter-spacing:0}
+.links{flex:1;padding:0 14px 28px}
+p{margin:26px 14px 8px;text-transform:uppercase;letter-spacing:.14em;font-size:.65rem;font-weight:700;color:var(--muted)}
+.links a{font-weight:550;font-size:.92rem;min-height:44px;padding:8px 14px;border-radius:10px;margin-top:3px}
+dmc-icon{color:var(--muted)}
+.links a:hover{background:var(--wash)}
+.links a.active{background:var(--tint);color:var(--accent)}
+.active dmc-icon{color:inherit}
+.profile{padding:20px;border-top:1px solid var(--line);font-weight:600;font-size:.9rem}
+.profile span,.profile small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+b{background:var(--tint);color:var(--accent);border-radius:50%;display:grid;place-items:center;width:38px;height:38px;flex:none}

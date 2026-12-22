@@ -1,0 +1,16 @@
+<nav aria-label="Main navigation">
+  <a class="brand" aria-label="Digital Daak dashboard" routerLink="/dashboard" (click)="selected.emit()">
+    <uti-logo/>
+  </a>
+  <div class="links">
+    @for(item of links; track item.path){
+      @if($index===0){<p>Overview</p>}
+      @if($index===1){<p>Registers</p>}
+      @if($index===4){<p>Tools</p>}
+      <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="selected.emit()">
+        <dmc-icon [name]="item.icon"/>{{item.title}}
+      </a>
+    }
+  </div>
+  <div class="profile"><b>{{user.name[0].toUpperCase()}}</b><span>{{user.name}}<small>{{user.office || 'UTIITSL'}}</small></span></div>
+</nav>

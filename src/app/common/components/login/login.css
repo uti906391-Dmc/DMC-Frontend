@@ -1,0 +1,50 @@
+.landing{display:flex;flex-direction:column;min-height:100dvh;background:var(--panel)}
+.wrap{margin:auto;width:min(88%,1260px)}
+header{display:flex;align-items:center;gap:20px;padding:12px 0}
+.help{display:flex;align-items:center;margin-left:auto;font-size:.87rem;font-weight:600;gap:7px}
+
+.hero{flex:1;display:flex;position:relative;isolation:isolate;background:radial-gradient(ellipse at 29% 95%,#2574d7,transparent 58%),linear-gradient(116deg,#0c2258,#1646a6 60%,#102661)}
+.hero::before,.hero::after{content:"";position:absolute;inset:0;z-index:-1}
+.hero::before{background:radial-gradient(#ffffff27 1px,transparent 1.3px) 0 0/18px 18px;mask-image:linear-gradient(105deg,#000,transparent 22%,transparent 41%,#000)}
+.hero::after{background:url('/assets/images/office-skyline.svg') center bottom/100% auto no-repeat;opacity:.64}
+.hero-content{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:6%;padding:clamp(38px,5vh,70px) 0}
+.intro{color:white;text-align:center}
+h1,h2{font-weight:730;letter-spacing:-.045em}
+h1{font-size:clamp(3rem,5vw,5rem);line-height:1.09;margin:0}
+h1 span{display:block;font-size:.56em;letter-spacing:-.025em;margin-top:5px}
+.intro p{color:#d9e7ff;line-height:1.6;margin:16px auto 0;max-width:400px}
+img{width:min(96%,48vh,540px);margin-top:12px}
+form,dialog{background:var(--panel);color:var(--ink);border-radius:24px;border:1px solid var(--line);padding:clamp(26px,3vw,46px);box-shadow:0 20px 62px #05143547}
+form{width:min(100%,456px);justify-self:center;min-width:0}
+h2{font-size:1.95rem}
+form p,dialog p,footer{color:var(--muted);font-size:.93rem}
+footer{background:var(--canvas);border-top:1px solid var(--line);text-align:center;padding:14px;font-size:.78rem}
+dialog{max-width:min(440px,90%)}
+dialog::backdrop{background:#06132d99}
+dialog button{float:right}
+dialog p{margin:18px 0 0;line-height:1.65}
+label{font-weight:600;font-size:.9rem;display:block;margin:24px 0 8px}
+.field,button:not(.help){display:flex;align-items:center;gap:12px;border-radius:11px}
+.field{border:1px solid var(--input-line);color:var(--muted);padding:0 15px;background:var(--panel)}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--tint)}
+input{border:0;background:transparent;color:var(--ink);outline:none;height:50px;flex:1;min-width:0;width:100%}
+button:not(.icon-btn){border:none;color:inherit;background:transparent;padding:6px}
+button.help:hover{color:var(--accent)}
+button[type=submit]{justify-content:center;background:var(--blue);color:white;font-weight:600;width:100%;height:51px;margin-top:30px;box-shadow:0 8px 20px #2254dd29}
+button:hover{filter:brightness(1.13)}
+small{display:block;color:var(--danger);margin-top:7px}
+
+@media(max-width:800px){
+  .hero-content{display:flex;flex-direction:column;gap:24px;padding:25px 0 36px}
+  .intro{display:flex;align-items:center;justify-content:space-between;width:min(100%,456px);text-align:left}
+  .intro p{display:none}
+  h1{font-size:clamp(1.65rem,7.8vw,2.3rem)}
+  img{width:32%;margin:0}
+  header{gap:8px}
+  uti-logo{width:112px}
+  .help{font-size:.8rem}
+  .hero::after{background-size:auto 140px}
+  form{padding:24px}
+  h2{font-size:1.65rem}
+  label{margin-top:18px}
+}

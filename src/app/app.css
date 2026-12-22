@@ -1,0 +1,13 @@
+:host{display:flex;flex-direction:column;min-height:100dvh}
+main{flex:1;min-width:0;outline:none}
+.workspace,app-footer{margin-left:var(--rail)}
+.workspace{padding:clamp(16px,2.3vw,38px);min-width:0}
+app-header{position:sticky;top:0;z-index:1032;margin-left:var(--rail)}
+app-dmc-sidenav{position:fixed;inset:0 auto 0 0;width:var(--rail);z-index:1033}
+.shade{display:none}
+@media(max-width:960px){
+  .workspace,app-header,app-footer{margin:0}
+  app-dmc-sidenav{visibility:hidden;transform:translateX(-100%);top:var(--bar);transition:transform .2s,visibility .2s}
+  app-dmc-sidenav.open{visibility:visible;transform:none}
+  .shade{display:block;position:fixed;inset:var(--bar) 0 0;background:#06132c70;z-index:1031;border:0}
+}

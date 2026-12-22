@@ -1,0 +1,50 @@
+<section class="card">
+  <div class="card-header"><h5 class="mb-0">Import records</h5></div>
+  <div class="card-body">
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <button *ngFor="let register of ['outward','inward']" class="btn btn-outline-primary"
+      [class.active]="kind === register" [attr.aria-pressed]="kind === register"
+      [disabled]="busy" (click)="reset($any(register))">{{ register | titlecase }}</button>
+    <button class="btn btn-link ms-auto" (click)="download()">Download {{ kind }} template</button>
+  </div>
+  <p *ngIf="kind === 'inward'">Use the dropdowns and enter dates as DD/MM/YYYY. Source defaults to EXTERNAL. Internal entries require a source office. Maximum 1,000 rows.</p>
+  <p *ngIf="kind === 'outward'">Use the same Import Ref on each dispatch and its detail rows. Enter historical outward numbers as text.</p>
+  <label class="drop-area" [class.over]="dragging" (dragover)="$event.preventDefault();dragging=!busy"
+    (dragleave)="dragging=false" (drop)="drop($event)">
+    <input id="workbook" #picker type="file" accept=".xlsx" class="visually-hidden" [disabled]="busy" (change)="select(picker)">
+    <dmc-icon name="file"/>
+    <strong>{{file ? 'Choose another workbook or drop it here' : 'Choose a workbook or drop it here'}}</strong>
+    <span>{{kind | titlecase}} · .xlsx · Up to 10 MB</span>
+  </label>
+  <div *ngIf="file" class="selected-file">
+    <span class="selected-file-name">{{file.name}}</span>
+    <button type="button" class="remove-file" aria-label="Remove selected workbook" title="Remove selected workbook"
+      [disabled]="busy" (click)="removeFile()">✕</button>
+  </div>
+  <label class="my-3"><input type="checkbox" [checked]="allowGenerate" [disabled]="busy"
+    (change)="allowGenerate = $any($event.target).checked; result = null"> Generate missing {{ kind }} numbers</label>
+  <div>
+    <button class="btn btn-outline-primary me-2" [disabled]="busy || !file" (click)="submit('validate')">Validate workbook</button>
+    <button class="btn btn-primary" [disabled]="busy || result?.mode !== 'validate'" (click)="submit('import')">Import validated workbook</button>
+  </div>
+  <div *ngIf="processingMode" class="workbook-loading" role="status" aria-live="polite">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    <span>{{processingMode === 'import' ? 'Saving data, please wait...' : 'Processing workbook, please wait...'}}</span>
+  </div>
+  <p role="status" class="mt-3" [class.text-danger]="!busy && !result?.mode">{{ result?.message }}</p>
+  <p *ngIf="result?.summary as s">
+    {{ kind | titlecase }} records {{ s.inward ?? s.outward }} · Generated numbers {{ s.generate }}
+    <span *ngIf="kind === 'outward'"> · PAN {{ s.pan }} · Bulk {{ s.bulk }} · Hardware {{ s.hardware }}</span>
+  </p>
+  <div *ngIf="result?.errors?.length || result?.mappings?.length" class="table-responsive">
+    <table *ngIf="result?.errors?.length" class="table table-sm table-bordered">
+      <thead><tr><th>Worksheet</th><th>Row</th><th>Error</th></tr></thead>
+      <tbody><tr *ngFor="let e of result?.errors"><td>{{ e.sheet }}</td><td>{{ e.row || '—' }}</td><td>{{ e.message }}</td></tr></tbody>
+    </table>
+    <table *ngIf="result?.mappings?.length" class="table table-sm table-bordered">
+      <thead><tr><th>{{ kind === 'inward' ? 'Row' : 'Import Ref' }}</th><th>{{ kind | titlecase }} No</th><th>Database ID</th></tr></thead>
+      <tbody><tr *ngFor="let m of result?.mappings"><td>{{ m.importRef }}</td><td>{{ m.inwardNo ?? m.outwardNo }}</td><td>{{ m.inwardId ?? m.outwardId }}</td></tr></tbody>
+    </table>
+  </div>
+  </div>
+</section>

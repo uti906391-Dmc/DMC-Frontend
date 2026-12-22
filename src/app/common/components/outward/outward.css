@@ -1,0 +1,73 @@
+.custom-input {
+    color:var(--accent);      
+    font-weight: bold;   
+}
+.btn-color{
+  color: white;
+}
+
+.card-header,.btn-color{
+    background-color: var(--dmc-primary-header-color);
+    
+}
+/* .form-card {
+  max-width: 950px;
+} */
+.form-control,.form-select {
+        font-size: 16px;
+  border-radius: 10px;
+  border: 1px solid #3FABDF;
+  background-color: var(--panel);
+  transition: all 0.3s ease;
+}
+
+/* Table styles matching in-side-inward */
+/* .table-card {
+  max-width: 950px;
+} */
+
+.table-header {
+  background-color: var(--dmc-primary-header-color);
+  color: white;
+  font-weight: 600;
+}
+
+.table-header th {
+  border-bottom: 2px solid #3FABDF;
+  padding: 12px 8px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.table tbody tr {
+  border-bottom: 1px solid #e9ecef;
+  transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background-color: var(--tint);
+}
+
+.table tbody td {
+  padding: 10px 8px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.table-responsive {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+
+.download-icon {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+}
+
+.download-icon:hover {
+    opacity: 0.8;
+    transform: translateY(-1px);
+}

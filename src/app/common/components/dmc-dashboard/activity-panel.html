@@ -1,0 +1,39 @@
+<div class="panels">
+  <section class="panel activity">
+    <header><h3>Recent entries</h3><a routerLink="/reports">View reports <dmc-icon name="arrow"/></a></header>
+    @if(data?.recent?.length){
+      @for(row of data!.recent;track $index){
+        <a class="entry" [class]="row.kind" routerLink="/reports"
+          [queryParams]="{register:row.kind,q:row.reference || ''}">
+          <span><dmc-icon [name]="registers[row.kind].icon"/></span>
+          <div><b>{{row.reference || registers[row.kind].title}}</b>
+            <small>{{registers[row.kind].title}} · {{row.created | date:'dd MMM yyyy'}}</small>
+          </div>
+          <em [attr.data-status]="row.status">{{statuses[row.status-1]?.label || 'Recorded'}}</em>
+        </a>
+      }
+    } @else {
+      <div class="empty">
+        <dmc-icon name="inbox"/>
+        <b>{{loading?'Loading entries…':failed?'Entries unavailable':'No entries yet'}}</b>
+        @if(data){<small>New inward and outward records will appear here.</small>}
+      </div>
+    }
+  </section>
+
+  <section class="panel summary">
+    <header><h3>Dispatch status</h3><a routerLink="/reports" [queryParams]="{register:'all'}">Outward <dmc-icon name="arrow"/></a></header>
+    <div class="chart-body">
+      <div class="ring" [style.background]="data?ring(data):'var(--line)'">
+        <div><strong>{{data?(data.outwardCount | number):'—'}}</strong><small>Total outward</small></div>
+      </div>
+      <div class="legend">
+        @for(status of statuses;track status.key){
+          <div><i [style.background]="status.color"></i>{{status.label}}
+            <b>{{data?(data[status.key] | number):'—'}}</b>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+</div>

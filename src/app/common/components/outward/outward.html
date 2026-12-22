@@ -1,0 +1,639 @@
+<div class="container mt-3">
+    <div class="card shadow-lg border-0 rounded-4 mx-auto form-card">
+        <div class="card-header text-white py-2 rounded-top-4">
+            <h5 class="mb-0">
+                Outward entry
+            </h5>
+        </div>
+        <div class="card-body p-3">
+            <form [formGroup]="outwardForm" (ngSubmit)="onSubmit()">
+                <div class="row">
+                    <div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label small fw-semibold">
+                                Outward No (System Generated)
+                            </label>
+                            <input type="text" appNumberOnly class="form-control form-control-sm custom-input"
+                                formControlName="outward_no" placeholder="Outward Number">
+                            <!-- <small class="text-danger" *ngIf="outwardForm.get('outward_no')?.touched &&
+                           outwardForm.get('outward_no')?.errors?.['required']">
+                            Outward Number is required
+                        </small> -->
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-2 position-relative">
+
+                        <label class="form-label small fw-semibold">
+                            Sender Name <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text" class="form-control form-control-sm" appAlphabetOnly
+                            formControlName="sender_name" placeholder="Enter Sender Name" autocomplete="off"
+                            (keyup)="searchSender($event)">
+
+                        <div class="list-group position-absolute w-100 shadow" *ngIf="senderSuggestions.length > 0"
+                            style="z-index:1050; max-height:220px; overflow-y:auto;">
+
+                            <button type="button" class="list-group-item list-group-item-action"
+                                *ngFor="let suggestion of senderSuggestions"
+                                (click)="selectSender(suggestion.sender_name)">
+
+                                {{ suggestion.sender_name }}
+
+                            </button>
+
+                        </div>
+
+                        <small class="text-danger" *ngIf="outwardForm.get('sender_name')?.touched &&
+               outwardForm.get('sender_name')?.hasError('required')">
+
+                            Sender Name is required
+
+                        </small>
+
+                    </div>
+                    <div class="col-md-6 mb-2 position-relative">
+
+                        <label class="form-label small fw-semibold">
+                            Receiver Name <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text" class="form-control form-control-sm" appAlphabetOnly
+                            formControlName="receiver_name" placeholder="Enter Receiver Name" autocomplete="off"
+                            (keyup)="searchReceiver($event)">
+
+                        <div class="list-group position-absolute w-100 shadow" *ngIf="receiverSuggestions.length > 0"
+                            style="z-index:1050; max-height:220px; overflow-y:auto;">
+
+                            <button type="button" class="list-group-item list-group-item-action"
+                                *ngFor="let suggestion of receiverSuggestions"
+                                (click)="selectReceiver(suggestion.receiver_name)">
+
+                                {{ suggestion.receiver_name }}
+
+                            </button>
+
+                        </div>
+
+                        <small class="text-danger" *ngIf="outwardForm.get('receiver_name')?.touched &&
+               outwardForm.get('receiver_name')?.hasError('required')">
+
+                            Receiver Name is required
+
+                        </small>
+
+                    </div>
+
+                    <!-- <div class="col-md-6 mb-2">
+                        <label class="form-label small fw-semibold">
+                            Office <span class="text-danger">*</span>
+                        </label>
+
+                        <select class="form-select form-select-sm" formControlName="office">
+                            <option value="">Select</option>
+
+                            <option *ngFor="let office of OfficeMaster" [value]="office.id">
+                                {{ office.office_name }}
+                            </option>
+                        </select>
+
+                        <small class="text-danger" *ngIf="outwardForm.get('office')?.touched &&
+               outwardForm.get('office')?.errors?.['required']">
+                            Office is required
+                        </small>
+                    </div> -->
+
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label small fw-semibold">
+                            Office <span class="text-danger">*</span>
+                        </label>
+
+                        <select class="form-select form-select-sm" formControlName="office" (change)="onOfficeChange()">
+
+                            <option value="">Select</option>
+
+                            <option *ngFor="let office of OfficeMaster" [value]="office.id">
+                                {{ office.office_name }}
+                            </option>
+
+                            <option value="other">OTHER</option>
+
+                        </select>
+
+                        <small class="text-danger" *ngIf="outwardForm.get('office')?.touched &&
+               outwardForm.get('office')?.hasError('required')">
+                            Office is required
+                        </small>
+
+                        <!-- Other Office -->
+                        <div class="mt-2" *ngIf="showOtherOffice">
+
+                            <label class="form-label small fw-semibold">
+                                Other Office <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="text" class="form-control form-control-sm" formControlName="otherOffice"
+                                placeholder="Enter Office Name">
+
+                            <small class="text-danger" *ngIf="outwardForm.get('otherOffice')?.touched &&
+                   outwardForm.get('otherOffice')?.hasError('required')">
+                                Other Office is required
+                            </small>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-2 position-relative">
+
+                        <label class="form-label small fw-semibold">
+                            Department <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text" class="form-control form-control-sm" formControlName="department"
+                            placeholder="Enter Department" autocomplete="off" (keyup)="searchDepartment($event)">
+
+                        <div class="list-group position-absolute w-100 shadow" *ngIf="departmentSuggestions.length > 0"
+                            style="z-index: 1050; max-height: 220px; overflow-y: auto;">
+
+                            <button type="button" class="list-group-item list-group-item-action"
+                                *ngFor="let item of departmentSuggestions"
+                                (click)="selectDepartment(item.department_id)">
+                                {{ item.department_id }}
+
+                            </button>
+
+                        </div>
+
+                        <small class="text-danger" *ngIf="outwardForm.get('department')?.touched &&
+               outwardForm.get('department')?.hasError('required')">
+
+                            Department is required
+
+                        </small>
+
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label small fw-semibold"> Dispatch Date <span
+                                class="text-danger">*</span></label>
+                        <input type="date" class="form-control form-control-sm" formControlName="dispatch_date" [max]="today">
+                        <small class="text-danger" *ngIf="outwardForm.get('dispatch_date')?.touched &&
+                          outwardForm.get('dispatch_date')?.errors?.['required']">
+                            Dispatch Date is required
+                        </small>
+                    </div>
+
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label small fw-semibold">
+                            Courier Service <span class="text-danger">*</span>
+                        </label>
+
+                        <select class="form-select form-select-sm" formControlName="courier"
+                            (change)="onCourierChange()">
+
+                            <option value="">Select</option>
+
+                            <option *ngFor="let courier of courierList" [value]="courier.id">
+                                {{ courier.courier_name }}
+                            </option>
+
+                            <option value="other">OTHER</option>
+
+                        </select>
+
+                        <small class="text-danger" *ngIf="outwardForm.get('courier')?.touched &&
+               outwardForm.get('courier')?.hasError('required')">
+                            Courier Service is required
+                        </small>
+                        <div class="mt-2" *ngIf="showOtherCourier">
+                            <label class="form-label small fw-semibold">
+                                Other Courier <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="text" class="form-control form-control-sm" formControlName="otherCourier"
+                                placeholder="Enter Courier Name">
+
+                            <small class="text-danger" *ngIf="outwardForm.get('otherCourier')?.touched &&
+                   outwardForm.get('otherCourier')?.hasError('required')">
+                                Other Courier is required
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label small fw-semibold"> Consignment No </label>
+                        <input type="text" class="form-control form-control-sm" formControlName="consignment_no"
+                            placeholder="Consignment Number">
+                        <!-- <small class="text-danger" *ngIf="outwardForm.get('consignment_no')?.touched &&
+                         outwardForm.get('consignment_no')?.errors?.['required']">
+                            Consignment Number is required
+                        </small> -->
+                    </div>
+                    <div class="col-md-6 mb-2">
+    <label class="form-label small fw-semibold">Weight </label>
+    <input type="number"
+           min="0"
+           placeholder="Enter item weight"
+           class="form-control form-control-sm"
+           formControlName="weight">
+</div>
+
+                  
+                 <div class="col-md-6 mb-2">
+    <label class="form-label small fw-semibold">Total Cost (Rs.)</label>
+    <input type="number"
+           min="0"
+           placeholder="Enter total cost"
+           class="form-control form-control-sm"
+           formControlName="cost">
+</div>
+                    <!-- <div class="col-md-6 mb-2">
+                        <label class="form-label fw-semibold">
+                            Upload Document
+                        </label>
+                        <input type="file" class="form-control form-control-sm" placeholder="Upload Document"
+                            formControlName="upload_document">
+                    </div> -->
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label small fw-semibold">
+                            Status<span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select form-select-sm" formControlName="status"
+                            (change)="onStatusChange($event)">
+                            <!-- <option value=""> Select</option> -->
+                            <option value="1">Dispatch Pending</option>
+                            <option value="2">Dispatched</option>
+
+                        </select>
+                        <small class="text-danger" *ngIf="outwardForm.get('status')?.touched &&
+                         outwardForm.get('status')?.errors?.['required']">
+                            Status is required
+                        </small>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label small fw-semibold">
+                            Category <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select form-select-sm" formControlName="category"
+                            (change)="onCategoryChange($event)">
+                            <option value=""> Select</option>
+                            <option value="1">NORMAL_DOC</option>
+                            <option value="2">PAN_CARD</option>
+                            <option value="3">HARDWARE</option>
+                            <option value="4">BULK</option>
+                        </select>
+                        <small class="text-danger" *ngIf="outwardForm.get('category')?.touched &&
+                         outwardForm.get('category')?.errors?.['required']">
+                            Category is required
+                        </small>
+                    </div>
+                      <div class="col-md-6 mb-2">
+                        <label class="form-label small fw-semibold">
+                            Remarks
+                        </label>
+                        <textarea rows="2" class="form-control form-control-sm" formControlName="remarks"></textarea>
+                        <small class="text-danger" *ngIf="outwardForm.get('remarks')?.touched &&
+                         outwardForm.get('remarks')?.errors?.['required']">
+                            Remarks is required
+                        </small>
+                    </div>
+
+                    <div formArrayName="SelectpanCards" *ngIf="outwardForm.get('category')?.value == '2'">
+                        <div class="card border mt-3 p-3" *ngFor="let item of SelectpanCards.controls; let i = index"
+                            [formGroupName]="i">
+                            <div class="row">
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label small fw-semibold">
+                                        Name of Person
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm"
+                                        formControlName="person_name" placeholder="Enter Name">
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label small fw-semibold">
+                                        City
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm" formControlName="city"
+                                        placeholder="Enter City">
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label small fw-semibold">
+                                        Coupon No
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm" formControlName="coupon_no"
+                                        placeholder="Coupon Number">
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end mb-2">
+                                    <button type="button" class="btn btn-danger btn-sm w-100"
+                                        (click)="removePanCard(i)">
+                                        X
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end mt-2">
+                            <button type="button" class="btn btn-color btn-sm mt-2" (click)="SelectPanCard()">
+                                + Add More
+                            </button>
+                        </div>
+
+                    </div>
+                    <div formArrayName="hardwareItems" *ngIf="outwardForm.get('category')?.value == '3'">
+                        <div class="card border mt-3 p-3" *ngFor="let item of hardwareItems.controls; let i = index"
+                            [formGroupName]="i">
+
+                            <div class="row align-items-end">
+
+                                <div class="col-md-3 mb-2">
+
+                                    <label class="form-label small fw-semibold">
+                                        S.No
+                                    </label>
+
+                                    <input type="text" class="form-control form-control-sm" formControlName="serial_no"
+                                        placeholder="Enter Serial No">
+
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+
+                                    <label class="form-label small fw-semibold">
+                                        Item Name
+                                    </label>
+
+                                    <input type="text" class="form-control form-control-sm" formControlName="item_name"
+                                        placeholder="Enter Item Name">
+
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+
+                                    <label class="form-label small fw-semibold">
+                                        Responsible Person
+                                    </label>
+
+                                    <input type="text" class="form-control form-control-sm"
+                                        formControlName="responsible_person" placeholder="Enter Person Name">
+
+                                </div>
+
+                                <div class="col-md-1 mb-2 d-flex align-items-end justify-content-center">
+
+                                    <button type="button" class="btn btn-danger btn-sm w-100"
+                                        (click)="removeHardwareItem(i)">
+
+                                        X
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                        <div class="d-flex justify-content-end mt-2">
+                            <button type="button" class="btn btn-color btn-sm" (click)="addHardwareItem()">
+                                + Add Hardware
+                            </button>
+                        </div>
+                    </div>
+                    <div formArrayName="bulkItems" *ngIf="outwardForm.get('category')?.value == '4'">
+                        <div class="card border mt-3 p-3" *ngFor="let item of bulkItems.controls; let i = index"
+                            [formGroupName]="i">
+                            <div class="row">
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label small fw-semibold">
+                                        Name
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm" formControlName="name"
+                                        placeholder="Enter Name">
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label small fw-semibold">
+                                        City
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm" formControlName="city"
+                                        placeholder="Enter City">
+                                </div>
+                                <!-- <div class="col-md-3 mb-2">
+                                    <label class="form-label small fw-semibold">
+                                        Depcode
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm" formControlName="depcode"
+                                        placeholder="Enter Depcode">
+                                </div> -->
+                                <div class="col-md-3 mb-2">
+                                    <label class="form-label small fw-semibold">
+                                        Given To
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm" formControlName="given_to"
+                                        placeholder="Given To">
+                                </div>
+                                <div class="col-md-1 mb-2 d-flex align-items-end justify-content-center">
+                                    <button type="button" class="btn btn-danger btn-sm w-100"
+                                        (click)="removeBulkItem(i)">
+                                        X
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end mt-2">
+                            <button type="button" class="btn btn-color btn-sm " (click)="addBulkItem()">
+                                + Add Bulk
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-2">
+                    <button type="button" class="btn btn-secondary btn-sm px-4 text-white" (click)="resetOutwardForm()">
+                        Clear
+                    </button>
+
+                    <button type="submit" class="btn btn-color btn-sm px-4 text-white">
+                        {{ isEditMode ? 'Update' : 'Save' }}
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="card shadow-lg border-0 rounded-4 mx-auto mt-4 table-card">
+        <div class="card-header text-white py-2 rounded-top-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+                <h5 class="mb-0">
+                    Outward Records
+                </h5>
+
+                <div class="d-flex gap-3 align-items-center">
+
+                    <button type="button" class="text-success d-flex align-items-center gap-1 download-icon"
+                        (click)="exportExcel()" title="Download Excel">
+
+                        <i class="bi bi-download"></i>
+                        Download Excel
+
+                    </button>
+
+                    <button type="button" class="text-danger d-flex align-items-center gap-1 download-icon"
+                        (click)="exportPDF()" title="Download PDF">
+
+                        <i class="bi bi-download"></i>
+                        Download PDF
+
+                    </button>
+
+                </div>
+
+                <div class="col-md-4 col-lg-3 mt-2 mt-md-0 p-0">
+                    <div class="position-relative">
+
+                        <input type="text" class="form-control form-control-sm pe-5"
+                            placeholder="Search outward records..." #searchInput
+                            (input)="applyFilter(searchInput.value)" />
+
+                        <i class="bi bi-search position-absolute top-50 end-0 translate-middle-y me-3 text-muted">
+                        </i>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table mat-table matSort [dataSource]="dataSource" class="table table-striped table-hover">
+
+                    <ng-container matColumnDef="outward_no">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Inward No
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.outward_no }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="sender_name">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Sender Name
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.sender_name }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="receiver_name">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Receiver Name
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.receiver_name }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="category_id">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Category
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.category_name }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="office_id">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Office
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.office_name }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="department_id">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Department
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.department_id }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="dispatch_date">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Date
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.dispatch_date?.split('T')[0] }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="courier_id">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Courier
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.courier_name }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="consignment_no">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Consignment No
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.consignment_no }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="weight">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Weight 
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.weight }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="total_cost">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            cost (Rs.)
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.total_cost }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="remarks">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Remarks
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.remarks }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="status">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Outward Status
+                        </th>
+
+                        <td mat-cell *matCellDef="let item">
+                            <ng-container [ngSwitch]="item.status">
+                                <span *ngSwitchCase="1">Initial Outward / Dispatch Pending</span>
+                                <span *ngSwitchCase="2">Dispatched from Origin</span>
+                                <!-- <span *ngSwitchCase="3">Delivered on Destination</span> -->
+                                <span *ngSwitchDefault>Unknown Status</span>
+                            </ng-container>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="action">
+                        <th mat-header-cell *matHeaderCellDef>
+                            Action
+                        </th>
+                        <td mat-cell *matCellDef="let item">
+                            <button type="button" class="btn btn-sm btn-primary" (click)="editOutward(item)">
+                                Edit
+                            </button>
+                        </td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+                </table>
+            </div>
+            <mat-paginator [pageSize]="5" [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons>
+            </mat-paginator>
+        </div>
+    </div>
+</div>

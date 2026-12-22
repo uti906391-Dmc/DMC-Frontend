@@ -1,0 +1,12 @@
+.features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:clamp(24px,3.6vh,44px) 0}
+.features>div{display:flex;gap:14px;padding:0 clamp(12px,1.7vw,32px);--tone:var(--accent)}
+.features>div+div{border-left:1px solid var(--line)}
+.features>div:first-child{padding-left:0}
+.features>div:last-child{padding-right:0;--tone:var(--positive)}
+.features>div:nth-child(2){--tone:var(--violet)}
+.features>div:nth-child(3){--tone:var(--amber)}
+dmc-icon{width:44px;height:44px;padding:11px;border-radius:13px;color:var(--tone);background:color-mix(in srgb,var(--tone) 11%,transparent)}
+h3{font-size:1rem;letter-spacing:-.018em;margin:2px 0 7px;font-weight:680}
+p{color:var(--muted);font-size:.86rem;margin:0;line-height:1.55}
+@media(max-width:1050px){.features{grid-template-columns:1fr 1fr;gap:24px}.features>div{padding:0}.features>div+div{border:none}}
+@media(max-width:580px){.features{grid-template-columns:1fr;gap:20px}h3{margin:0 0 3px}}

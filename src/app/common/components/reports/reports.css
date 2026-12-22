@@ -1,0 +1,13 @@
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.report-option{border-radius:16px;display:flex;align-items:center;gap:12px;padding:24px 20px;text-align:left;font-size:1rem;font-weight:600}
+.report-option::before{content:"";position:absolute;inset:-75px -30px auto auto;width:155px;height:155px;border:24px solid #ffffff10;border-radius:50%;z-index:-1}
+.report-option[aria-pressed=true]{box-shadow:0 0 0 3px var(--canvas),0 0 0 5px var(--end)}
+.report-option:focus-visible{outline-offset:6px}
+strong{font-size:1.85rem;margin-left:auto}
+.badge{border-radius:24px;padding:7px 11px;background:color-mix(in srgb,currentColor 12%,var(--panel))}
+.received{color:var(--positive)}.pending{color:var(--amber)}.dispatched{color:var(--accent)}
+.download-icon{font-size:.86rem}
+.download-icon:disabled{opacity:.5;cursor:default}
+.download-icon dmc-icon{width:16px;height:16px}
+@media(max-width:1100px){.report-option{flex-wrap:wrap;padding:16px}.symbol{display:none!important}}
+@media(max-width:640px){.options{grid-template-columns:1fr;gap:12px}.report-option{padding:10px 18px}strong{font-size:1.3rem}}
